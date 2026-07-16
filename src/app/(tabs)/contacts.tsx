@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Avatar from '@/components/common/Avatar';
 import Container from '@/components/common/Container';
+import { Heading3 } from '@/components/Typography';
 import SearchField from '@/components/common/SearchField';
 import { contacts, type Contact } from '@/data/mock';
 import { cn } from '@/lib/utils';
@@ -84,7 +85,7 @@ export default function Contacts() {
         <Pressable accessibilityRole="button" accessibilityLabel="Menu" hitSlop={10} className="active:opacity-50">
           <Ionicons name="menu" size={22} color="#1D1D1F" />
         </Pressable>
-        <Text className="flex-1 font-inter-bold text-[24px] text-label">Contacts</Text>
+        <Heading3 className="flex-1">Contacts</Heading3>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Add contact"

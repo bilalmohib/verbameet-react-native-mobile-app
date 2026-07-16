@@ -4,6 +4,7 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Container from '@/components/common/Container';
+import { Heading2 } from '@/components/Typography';
 import { activity, type ActivityItem } from '@/data/mock';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -11,7 +12,8 @@ type IconName = keyof typeof Ionicons.glyphMap;
 const KIND: Record<ActivityItem['kind'], { icon: IconName; route?: string }> = {
   request: { icon: 'person-add-outline', route: '/contact-request' },
   meeting: { icon: 'videocam-outline', route: '/meeting/details' },
-  missed: { icon: 'call-outline' },
+  // A real incoming call arrives via push; this keeps the screen reachable.
+  missed: { icon: 'call-outline', route: '/call/incoming' },
   security: { icon: 'shield-checkmark-outline' },
 };
 
@@ -21,7 +23,7 @@ export default function Activity() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <Container className="h-11 justify-center">
-        <Text className="font-inter-bold text-[28px] text-label">Activity</Text>
+        <Heading2>Activity</Heading2>
       </Container>
 
       <FlatList

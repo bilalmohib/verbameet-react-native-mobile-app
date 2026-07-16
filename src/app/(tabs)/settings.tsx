@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Container from '@/components/common/Container';
 import { Row, SectionLabel } from '@/components/common/List';
+import { Heading2 } from '@/components/Typography';
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -38,7 +39,7 @@ export default function Settings() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <Container className="h-11 justify-center">
-        <Text className="font-inter-bold text-[28px] text-label">Settings</Text>
+        <Heading2>Settings</Heading2>
       </Container>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-6">

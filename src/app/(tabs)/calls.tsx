@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Avatar from '@/components/common/Avatar';
 import Container from '@/components/common/Container';
+import { Heading2 } from '@/components/Typography';
 import { callHistory, getContact, type CallRecord } from '@/data/mock';
 import { cn } from '@/lib/utils';
 
@@ -60,7 +61,7 @@ export default function Calls() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <Container className="h-11 flex-row items-center justify-between">
-        <Text className="font-inter-bold text-[28px] text-label">Calls</Text>
+        <Heading2>Calls</Heading2>
       </Container>
 
       <FlatList

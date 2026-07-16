@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from '@/components/common/Button';
 import Container from '@/components/common/Container';
+import { Heading3 } from '@/components/Typography';
 import TextField from '@/components/common/TextField';
 
 export default function SignIn() {
@@ -30,7 +31,7 @@ export default function SignIn() {
 
       <Container className="flex-1 justify-center">
         <Animated.View entering={FadeIn.duration(360)} className="items-center gap-2">
-          <Text className="font-inter-bold text-[24px] text-label">Welcome back</Text>
+          <Heading3>Welcome back</Heading3>
           <Text className="font-inter text-[14px] text-label-secondary">
             Sign in to your VerbaMeet account
           </Text>

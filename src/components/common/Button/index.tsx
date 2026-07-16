@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as Haptics from 'expo-haptics';
+import { cssInterop } from 'nativewind';
 import { type ReactNode, useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,6 +25,9 @@ import Animated, {
 import { cn } from '@/lib/utils';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+// Locally-created animated components aren't in css-interop's map — register so
+// `className` resolves to styles instead of being dropped.
+cssInterop(AnimatedPressable, { className: 'style' });
 
 const button = cva('flex-row items-center justify-center overflow-hidden rounded-field', {
   variants: {

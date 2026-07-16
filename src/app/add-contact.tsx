@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from '@/components/common/Button';
 import Container from '@/components/common/Container';
+import { Heading3 } from '@/components/Typography';
 import TextField from '@/components/common/TextField';
 
 export default function AddContact() {
@@ -29,7 +30,7 @@ export default function AddContact() {
       </Container>
 
       <Container className="flex-1 pt-4">
-        <Text className="font-inter-bold text-[26px] text-label">Add Contact</Text>
+        <Heading3>Add Contact</Heading3>
         <Text className="mt-2 font-inter text-[14px] leading-5 text-label-secondary">
           Enter the email of the person you want to connect with.
         </Text>

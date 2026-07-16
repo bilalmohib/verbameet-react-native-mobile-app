@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Avatar from '@/components/common/Avatar';
 import Container from '@/components/common/Container';
+import { Heading2 } from '@/components/Typography';
 import SearchField from '@/components/common/SearchField';
 import { threads, type Thread } from '@/data/mock';
 
@@ -81,7 +82,7 @@ export default function Chats() {
   return (
     <SafeAreaView className="flex-1 bg-surface" edges={['top']}>
       <Container className="h-11 flex-row items-center justify-between">
-        <Text className="font-inter-bold text-[28px] text-label">Chats</Text>
+        <Heading2>Chats</Heading2>
         <View className="flex-row items-center gap-5">
           <Pressable accessibilityRole="button" accessibilityLabel="Search" hitSlop={10} className="active:opacity-50">
             <Ionicons name="search" size={21} color="#1D1D1F" />

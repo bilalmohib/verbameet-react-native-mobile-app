@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Avatar from '@/components/common/Avatar';
 import Button from '@/components/common/Button';
 import Container from '@/components/common/Container';
+import { Heading4 } from '@/components/Typography';
 import { pendingRequests } from '@/data/mock';
 
 export default function ContactRequest() {
@@ -37,7 +38,7 @@ export default function ContactRequest() {
         </View>
 
         <View className="items-center gap-1.5">
-          <Text className="font-inter-bold text-[20px] text-label">{request.name}</Text>
+          <Heading4>{request.name}</Heading4>
           <Text className="font-inter text-[13px] text-label-secondary">{request.email}</Text>
           <Text className="mt-1 font-inter text-[14px] text-label-secondary">
             wants to connect with you
