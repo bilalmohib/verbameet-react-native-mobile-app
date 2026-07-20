@@ -1,6 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as Haptics from 'expo-haptics';
-import { cssInterop } from 'nativewind';
 import { type ReactNode, useCallback, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,31 +23,46 @@ import Animated, {
 
 import { cn } from '@/lib/utils';
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-// Locally-created animated components aren't in css-interop's map — register so
-// `className` resolves to styles instead of being dropped.
-cssInterop(AnimatedPressable, { className: 'style' });
+/**
+ * The button box (height, background, border, radius) is styled with plain
+ * inline styles on an Animated.View — never via className. On Android,
+ * css-interop's className merge onto Reanimated components silently drops box
+ * props (height, borders) while keeping paint props, so Tailwind classes here
+ * rendered correctly on web and broke on device. Inline styles are
+ * deterministic on every platform. className/textClassName still exist for
+ * margins and label overrides.
+ */
 
-const button = cva('flex-row items-center justify-center overflow-hidden rounded-field', {
-  variants: {
-    variant: {
-      accent: 'bg-accent',
-      secondary: 'bg-surface-grouped',
-      outline: 'bg-surface border border-separator',
-      ghost: 'bg-transparent',
-      destructive: 'bg-error',
-    },
-    size: {
-      // 44pt is Apple's minimum touch target.
-      sm: 'h-11 px-4 gap-1.5',
-      md: 'h-12 px-5 gap-2',
-      lg: 'h-[50px] px-6 gap-2',
-    },
-    fullWidth: { true: 'w-full', false: 'self-start' },
-    disabled: { true: 'opacity-40', false: '' },
-  },
-  defaultVariants: { variant: 'accent', size: 'lg', fullWidth: true, disabled: false },
-});
+type Variant = 'accent' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+type Size = 'sm' | 'md' | 'lg';
+
+// 44pt is Apple's minimum touch target; lg is the primary-CTA height.
+const SIZE: Record<Size, { height: number; paddingHorizontal: number }> = {
+  sm: { height: 44, paddingHorizontal: 16 },
+  md: { height: 52, paddingHorizontal: 20 },
+  lg: { height: 56, paddingHorizontal: 24 },
+};
+
+const FILL: Record<Variant, string> = {
+  accent: '#007AFF',
+  secondary: '#F5F5F7',
+  outline: '#FFFFFF',
+  ghost: 'transparent',
+  destructive: '#FF3B30',
+};
+
+const RIPPLE_COLOR: Record<Variant, string> = {
+  accent: 'rgba(255,255,255,0.30)',
+  secondary: 'rgba(29,29,31,0.10)',
+  outline: 'rgba(29,29,31,0.08)',
+  ghost: 'rgba(0,122,255,0.12)',
+  destructive: 'rgba(255,255,255,0.30)',
+};
+
+// #C7C7CC (iOS systemGray3) — stronger than the list-divider hairline so
+// button outlines read clearly on white.
+const BORDER_COLOR = '#C7C7CC';
+const RADIUS = 10; // matches rounded-field
 
 const label = cva('font-inter-semibold text-center', {
   variants: {
@@ -64,21 +78,14 @@ const label = cva('font-inter-semibold text-center', {
   defaultVariants: { variant: 'accent', size: 'lg' },
 });
 
-type ButtonVariants = VariantProps<typeof button>;
+type LabelVariants = VariantProps<typeof label>;
 
-const RIPPLE_COLOR: Record<NonNullable<ButtonVariants['variant']>, string> = {
-  accent: 'rgba(255,255,255,0.30)',
-  secondary: 'rgba(29,29,31,0.10)',
-  outline: 'rgba(29,29,31,0.08)',
-  ghost: 'rgba(0,122,255,0.12)',
-  destructive: 'rgba(255,255,255,0.30)',
-};
-
-export interface ButtonProps
-  extends Omit<PressableProps, 'style' | 'children' | 'disabled'>,
-    Omit<ButtonVariants, 'disabled'> {
+export interface ButtonProps extends Omit<PressableProps, 'style' | 'children' | 'disabled'> {
   children?: ReactNode;
   title?: string;
+  variant?: Variant;
+  size?: Size;
+  fullWidth?: boolean;
   loading?: boolean;
   disabled?: boolean;
   leftIcon?: ReactNode;
@@ -165,7 +172,7 @@ export default function Button({
     [dim, onPressOut, ripple, rippleOpacity, scale]
   );
 
-  const containerStyle = useAnimatedStyle(() => ({
+  const pressStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
     opacity: 1 - dim.value * 0.14,
   }));
@@ -184,9 +191,38 @@ export default function Button({
     };
   });
 
+  // Filled variants can't just fade — a 40%-opacity blue button on white reads
+  // as absent. Disable them to a solid gray box with a border instead.
+  const filled = variant === 'accent' || variant === 'destructive';
+  const disabledFill = isInert && filled;
+  const bordered = variant === 'outline' || disabledFill;
+
+  const boxStyle: ViewStyle = {
+    height: SIZE[size].height,
+    paddingHorizontal: SIZE[size].paddingHorizontal,
+    borderRadius: RADIUS,
+    backgroundColor: disabledFill ? '#F5F5F7' : FILL[variant],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    ...(fullWidth ? { width: '100%' } : null),
+    ...(bordered ? { borderWidth: 1, borderColor: BORDER_COLOR } : null),
+    // Only clip when a ripple needs containing — on Android, overflow:hidden
+    // with a borderRadius clips borders.
+    ...(ripple ? { overflow: 'hidden' } : null),
+    ...(isInert && !filled ? { opacity: 0.4 } : null),
+  };
+
   const content =
     typeof children === 'string' || title ? (
-      <Text className={cn(label({ variant, size }), textClassName)} numberOfLines={1}>
+      <Text
+        className={cn(
+          label({ variant: variant as LabelVariants['variant'], size }),
+          disabledFill && 'text-label-secondary',
+          textClassName
+        )}
+        numberOfLines={1}>
         {title ?? children}
       </Text>
     ) : (
@@ -194,35 +230,37 @@ export default function Button({
     );
 
   return (
-    <AnimatedPressable
+    <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: isInert, busy: loading }}
       disabled={isInert}
       onLayout={ripple ? onLayout : undefined}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      className={cn(button({ variant, size, fullWidth, disabled: isInert }), className)}
-      style={[containerStyle, style]}
+      className={cn(fullWidth ? 'w-full' : 'self-start', className)}
       {...rest}>
-      {ripple ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[rippleStyle, { backgroundColor: RIPPLE_COLOR[variant ?? 'accent'] }]}
-        />
-      ) : null}
+      <Animated.View style={[boxStyle, pressStyle, style]}>
+        {ripple ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[rippleStyle, { backgroundColor: RIPPLE_COLOR[variant] }]}
+          />
+        ) : null}
 
-      {loading ? (
-        <ActivityIndicator
-          size="small"
-          color={variant === 'accent' || variant === 'destructive' ? '#FFFFFF' : '#007AFF'}
-        />
-      ) : (
-        <>
-          {leftIcon ? <View className="absolute left-5">{leftIcon}</View> : null}
-          {content}
-          {rightIcon ? <View className="absolute right-5">{rightIcon}</View> : null}
-        </>
-      )}
-    </AnimatedPressable>
+        {loading ? (
+          <ActivityIndicator size="small" color={filled ? '#FFFFFF' : '#007AFF'} />
+        ) : (
+          <>
+            {leftIcon ? (
+              <View style={{ position: 'absolute', left: 20 }}>{leftIcon}</View>
+            ) : null}
+            {content}
+            {rightIcon ? (
+              <View style={{ position: 'absolute', right: 20 }}>{rightIcon}</View>
+            ) : null}
+          </>
+        )}
+      </Animated.View>
+    </Pressable>
   );
 }

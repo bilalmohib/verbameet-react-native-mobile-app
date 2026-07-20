@@ -15,7 +15,7 @@ type IconName = keyof typeof Ionicons.glyphMap;
 
 const TABS: Record<
   string,
-  { active: IconName; inactive: IconName; label: string }
+  { active: IconName; inactive: IconName; label: string; size?: number }
 > = {
   index: {
     active: "chatbubble",
@@ -23,7 +23,14 @@ const TABS: Record<
     label: "Chats",
   },
   calls: { active: "call", inactive: "call-outline", label: "Calls" },
-  contacts: { active: "people", inactive: "people-outline", label: "Contacts" },
+  // The two-person glyph carries more visual mass than the single-glyph
+  // icons, so render it a touch smaller to keep the row optically even.
+  contacts: {
+    active: "people",
+    inactive: "people-outline",
+    label: "Contacts",
+    size: 20,
+  },
   activity: {
     active: "notifications",
     inactive: "notifications-outline",
@@ -76,11 +83,14 @@ function TabItem({
       }}
     >
       <Animated.View className="items-center gap-1" style={style}>
-        <Ionicons
-          name={focused ? tab.active : tab.inactive}
-          size={22}
-          color={focused ? "#007AFF" : "#6E6E73"}
-        />
+        {/* Fixed-height box so per-icon size tweaks don't shift the label baseline. */}
+        <View className="h-[22px] items-center justify-center">
+          <Ionicons
+            name={focused ? tab.active : tab.inactive}
+            size={tab.size ?? 22}
+            color={focused ? "#007AFF" : "#6E6E73"}
+          />
+        </View>
         <Text
           className={cn(
             "text-[10px]",

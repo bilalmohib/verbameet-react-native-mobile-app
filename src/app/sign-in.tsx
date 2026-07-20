@@ -7,8 +7,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Button from '@/components/common/Button';
 import Container from '@/components/common/Container';
-import { Heading3 } from '@/components/Typography';
+import GoogleIcon from '@/components/common/GoogleIcon';
 import TextField from '@/components/common/TextField';
+import { Heading3 } from '@/components/Typography';
 
 export default function SignIn() {
   const router = useRouter();
@@ -61,7 +62,7 @@ export default function SignIn() {
         <Button
           variant="outline"
           title="Sign in with Google"
-          leftIcon={<Ionicons name="logo-google" size={17} color="#1D1D1F" />}
+          leftIcon={<GoogleIcon size={18} />}
           onPress={() => router.replace('/(tabs)')}
         />
 

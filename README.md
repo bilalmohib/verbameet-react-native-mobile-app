@@ -162,8 +162,8 @@ The mobile client is the front half of the product. The plan (see `docs/verbamee
 
 A **NestJS + TypeScript** API is the immediate next milestone — same language as the client, clean module boundaries, and a straightforward path to real-time.
 
-- **Auth & identity** — email-based sign-in, invitations, and contact requests. Likely Clerk for issuing JWTs, verified by a Nest guard, with a webhook that syncs users into Postgres.
-- **Data** — PostgreSQL via Prisma: users, contacts, rooms, participants, messages.
+- **Auth & identity** — email + password sign-in handled directly by the API: users stored in Postgres, JWTs issued by the backend and verified by a Nest guard. Invitations and contact requests on top. Social logins (Google, etc.) come later.
+- **Data** — PostgreSQL with raw SQL (no ORM): schema managed as numbered SQL migration files. Tables for users, contacts, conversations, messages, meetings, participants, calls, and activity.
 - **Real-time signaling** — a WebSocket gateway (Socket.IO) for presence, chat delivery, typing indicators, and WebRTC negotiation, with Redis backing presence state and enabling multi-instance scale.
 - **Chat persistence** — messages stored server-side and broadcast over the gateway, so history survives across devices.
 
